@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anderson &amp; Krathwohl – Wissensmatrix</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: #f4f3ef;
+  color: #1a1a18;
+  padding: 30px 20px;
+  min-height: 100vh;
+}
+
+h1 {
+  text-align: center;
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+.subtitle {
+  text-align: center;
+  font-size: 13px;
+  color: #777;
+  margin-bottom: 24px;
+}
+
+.container {
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 700px;
+}
+
+th, td {
+  border: 1px solid #ccc;
+  padding: 9px 11px;
+  vertical-align: middle;
+}
+
+.th-corner {
+  background: #e8e6de;
+  font-size: 11px;
+  color: #888;
+  min-width: 150px;
+  text-align: left;
+}
+
+.th-kognition {
+  font-size: 12px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.th-0 { background: #C8EEE0; color: #085041; }
+.th-1 { background: #C5DCF5; color: #0C447C; }
+.th-2 { background: #DDDCFC; color: #3C3489; }
+.th-3 { background: #F5DFB0; color: #633806; }
+.th-4 { background: #F5C9BA; color: #712B13; }
+.th-5 { background: #F5C0C0; color: #791F1F; }
+
+.td-wissen {
+  background: #edece5;
+  font-weight: bold;
+  font-size: 12px;
+  color: #1a1a18;
+  min-width: 150px;
+  text-align: left;
+}
+
+.td-wissen small {
+  display: block;
+  font-weight: normal;
+  font-size: 10px;
+  color: #888;
+  margin-top: 2px;
+}
+
+.cell {
+  font-size: 11px;
+  color: #555;
+  text-align: center;
+  cursor: pointer;
+  line-height: 1.45;
+  background: #fff;
+  transition: background 0.12s;
+}
+
+.cell:hover {
+  background: #dbeeff;
+  color: #0C447C;
+}
+
+.cell.selected {
+  background: #E6F1FB;
+  color: #0C447C;
+  font-weight: bold;
+  outline: 2px solid #185FA5;
+  outline-offset: -2px;
+}
+
+/* Detail-Karte */
+.detail {
+  margin-top: 20px;
+}
+
+.card {
+  display: none;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+
+.card.visible {
+  display: block;
+}
+
+.card-title {
+  font-size: 15px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.card-desc {
+  font-size: 13px;
+  color: #555;
+  line-height: 1.6;
+}
+
+.hint {
+  font-size: 12px;
+  color: #aaa;
+  text-align: center;
+  margin-top: 12px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <h1>Revidierte Taxonomie nach Anderson &amp; Krathwohl</h1>
+  <p class="subtitle">Zweidimensionale Wissensmatrix (2001) &nbsp;&middot;&nbsp; Klick auf eine Zelle f&#252;r ein Lernzielbeispiel</p>
+
+  <div class="scroll">
+    <table id="matrix">
+      <thead>
+        <tr>
+          <th class="th-corner">Wissensdimension &#8595; / Kognition &#8594;</th>
+          <th class="th-kognition th-0">Erinnern</th>
+          <th class="th-kognition th-1">Verstehen</th>
+          <th class="th-kognition th-2">Anwenden</th>
+          <th class="th-kognition th-3">Analysieren</th>
+          <th class="th-kognition th-4">Evaluieren</th>
+          <th class="th-kognition th-5">Erschaffen</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="detail">
+    <div class="card" id="card">
+      <div class="card-title" id="c-title"></div>
+      <div class="card-desc" id="c-desc"></div>
+    </div>
+    <p class="hint" id="c-hint">Klicke auf eine Zelle, um ein konkretes Lernzielbeispiel zu sehen.</p>
+  </div>
+
+</div>
+
+<script>
+var kognitiv  = ["Erinnern","Verstehen","Anwenden","Analysieren","Evaluieren","Erschaffen"];
+var kogColors = ["#085041","#0C447C","#3C3489","#633806","#712B13","#791F1F"];
+
+var wissen = [
+  { label: "A \u00b7 Faktenwissen",         sub: "Terminologie, Details, Elemente" },
+  { label: "B \u00b7 Konzeptwissen",         sub: "Prinzipien, Theorien, Modelle" },
+  { label: "C \u00b7 Prozeduralwissen",      sub: "Methoden, Techniken, Fertigkeiten" },
+  { label: "D \u00b7 Metakognitives Wissen", sub: "Wissen \u00fcber eigenes Denken" }
+];
+
+var examples = [
+  [
+    "Fachbegriffe benennen",
+    "Konzepte mit eigenen Worten erkl\u00e4ren",
+    "Formeln auf Probleme anwenden",
+    "Textstruktur analysieren",
+    "Argumentation bewerten",
+    "Eigene Zusammenfassung verfassen"
+  ],
+  [
+    "Fakten aus der Quelle zitieren",
+    "Sachverhalte in einem Diagramm darstellen",
+    "Prinzipien auf neue F\u00e4lle \u00fcbertragen",
+    "Ursache-Wirkungs-Ketten erkennen",
+    "Hypothesen anhand von Kriterien pr\u00fcfen",
+    "Theorie aus Fallstudien entwickeln"
+  ],
+  [
+    "Schritte eines Verfahrens aufz\u00e4hlen",
+    "Algorithmus mit eigenen Worten erkl\u00e4ren",
+    "Programmierprozedur ausf\u00fchren",
+    "Methode auf Eignung pr\u00fcfen",
+    "Effizientere Methode begr\u00fcnden",
+    "Neues Verfahren entwerfen"
+  ],
+  [
+    "Eigene Lernstrategien benennen",
+    "Lernfortschritt reflektieren",
+    "Passende Strategie f\u00fcr Aufgabe w\u00e4hlen",
+    "Eigene Denkprozesse hinterfragen",
+    "Eigene Lernmethode bewerten",
+    "Pers\u00f6nlichen Lernplan erstellen"
+  ]
+];
+
+var selectedCell = null;
+
+function onCellClick(wi, ki) {
+  return function() {
+    var card  = document.getElementById('card');
+    var title = document.getElementById('c-title');
+    var desc  = document.getElementById('c-desc');
+    var hint  = document.getElementById('c-hint');
+
+    if (selectedCell) selectedCell.classList.remove('selected');
+    this.classList.add('selected');
+    selectedCell = this;
+
+    title.textContent = wissen[wi].label + "  \u00d7  " + kognitiv[ki];
+    title.style.color = kogColors[ki];
+    desc.textContent  = "Beispiel: " + examples[wi][ki] + " \u2014 " + wissen[wi].sub + ".";
+
+    card.classList.add('visible');
+    hint.style.display = 'none';
+  };
+}
+
+var tbody = document.getElementById('tbody');
+
+for (var wi = 0; wi < wissen.length; wi++) {
+  var tr = document.createElement('tr');
+
+  var labelCell = document.createElement('td');
+  labelCell.className = 'td-wissen';
+  labelCell.innerHTML = wissen[wi].label + '<small>' + wissen[wi].sub + '</small>';
+  tr.appendChild(labelCell);
+
+  for (var ki = 0; ki < kognitiv.length; ki++) {
+    var td = document.createElement('td');
+    td.className = 'cell';
+    td.textContent = examples[wi][ki];
+    td.addEventListener('click', onCellClick(wi, ki));
+    tr.appendChild(td);
+  }
+
+  tbody.appendChild(tr);
+}
+</script>
+
+</body>
+</html>
